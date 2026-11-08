@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import errorIcon from '@/assets/icons/error.svg';
 import loadingIcon from '@/assets/icons/loading.svg';
+import { openConsentPage } from '@/utils/consent';
 import { LINKS } from '@/utils/constants';
 import { dismissDonationReminder } from '@/utils/donation';
+import { t } from '@/utils/i18n';
 import { ExternalLinkIcon, HeartIcon, PencilIcon } from '@/utils/icons';
+import { type Service, toGrade } from '@/utils/serviceDetection';
 import { darkmodeItem, donationReminderItem } from '@/utils/storage';
 import { useStorageItem, useTheme } from '@/utils/useStorageItem';
 import { ServiceView } from './ServiceView';
@@ -42,6 +45,16 @@ export default function App() {
 
             {state.kind === 'no-service' && (
                 <NoService domain={state.domain} databaseMissing={state.databaseMissing} />
+            )}
+
+            {state.kind === 'consent-needed' && <ConsentNeeded />}
+
+            {state.kind === 'reduced' && (
+                <Reduced
+                    domain={state.domain}
+                    service={state.service}
+                    databaseMissing={state.databaseMissing}
+                />
             )}
 
             {state.kind === 'service' && prefs && (
@@ -160,6 +173,81 @@ function NoService({ domain, databaseMissing }: { domain?: string; databaseMissi
                     )}
                 </div>
             </header>
+            {databaseMissing && (
+                <p className="notice notice-warning">
+                    The ratings database couldn't be downloaded, so the toolbar icon can't show
+                    grades. Check your connection or the API endpoint in Settings.
+                </p>
+            )}
+        </>
+    );
+}
+
+function showConsentPage(): void {
+    void openConsentPage().then(() => window.close());
+}
+
+function ConsentNeeded() {
+    return (
+        <header className="header header-centered">
+            <img className="logo" src="/icon/128.png" alt="" />
+            <h1 className="title">{t('popupConsentNeededTitle')}</h1>
+            <p className="subtitle">{t('popupConsentNeededBody')}</p>
+            <div className="actions">
+                <button type="button" className="action action-primary" onClick={showConsentPage}>
+                    {t('popupOpenConsent')}
+                </button>
+            </div>
+        </header>
+    );
+}
+
+function Reduced({
+    domain,
+    service,
+    databaseMissing,
+}: {
+    domain?: string;
+    service?: Service;
+    databaseMissing?: boolean;
+}) {
+    const grade = toGrade(service?.rating);
+    let subtitle = 'Open a website to see how its terms of service are rated.';
+    if (service) {
+        subtitle = grade ? t('popupGrade', grade) : t('popupNotGraded');
+    } else if (domain) {
+        subtitle = t('popupReducedNotRated');
+    }
+    return (
+        <>
+            <header className="header header-centered">
+                <img className="logo" src="/icon/128.png" alt="" />
+                <h1 className="title">{service?.name ?? domain ?? 'Welcome!'}</h1>
+                <p className="subtitle">{subtitle}</p>
+                {service && (
+                    <div className="actions">
+                        <a
+                            className="action action-secondary"
+                            href={LINKS.service(service.id)}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            Visit ToS;DR
+                            <ExternalLinkIcon />
+                        </a>
+                    </div>
+                )}
+            </header>
+            <div className="notice">
+                <p>{t('popupReducedNotice')}</p>
+                <button
+                    type="button"
+                    className="action action-secondary action-inline"
+                    onClick={showConsentPage}
+                >
+                    {t('popupChangeChoice')}
+                </button>
+            </div>
             {databaseMissing && (
                 <p className="notice notice-warning">
                     The ratings database couldn't be downloaded, so the toolbar icon can't show

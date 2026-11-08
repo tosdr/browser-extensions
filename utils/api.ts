@@ -1,3 +1,4 @@
+import { consentedFetch } from './consent';
 import type { SupportedLanguage } from './language';
 import { REQUEST_TIMEOUT_MS } from './url';
 
@@ -47,7 +48,8 @@ export async function fetchServiceDetails(
     id: string,
     language: SupportedLanguage
 ): Promise<ServiceDetails> {
-    const response = await fetch(
+    const response = await consentedFetch(
+        'browsing',
         `https://${api}/service/v3?id=${encodeURIComponent(id)}&lang=${encodeURIComponent(language)}`,
         { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }
     );
@@ -61,7 +63,8 @@ export async function searchServiceByDomain(
     api: string,
     domain: string
 ): Promise<string | null> {
-    const response = await fetch(
+    const response = await consentedFetch(
+        'browsing',
         `https://${api}/search/v5/?query=${encodeURIComponent(domain)}`,
         { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }
     );

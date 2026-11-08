@@ -493,3 +493,7 @@ summary.point::after {
     color: var(--text-muted);
     font-size: 0.8rem;
 }
+
+.notice p {
+    margin: 0;
+}

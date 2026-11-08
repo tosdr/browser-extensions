@@ -1,5 +1,6 @@
 import { browser, type Browser } from 'wxt/browser';
 import { clearPopupCaches } from '@/utils/cache';
+import { consentItem, getConsentState, openConsentPage } from '@/utils/consent';
 import { DB_CHECK_ALARM, DB_CHECK_PERIOD_MINUTES } from '@/utils/constants';
 import { downloadDatabase, getDatabase, updateDatabaseIfNeeded } from '@/utils/database';
 import { checkDonationReminder, donationReminderAllowed } from '@/utils/donation';
@@ -17,6 +18,11 @@ export default defineBackground(() => {
                 });
             }
             await ensureAlarm();
+            const consent = await getConsentState();
+            if (!consent.decided && (reason === 'install' || reason === 'update')) {
+                await openConsentPage();
+                return;
+            }
             await updateDatabaseIfNeeded();
             await refreshAllTabs();
             if (reason === 'install') {
@@ -51,6 +57,12 @@ export default defineBackground(() => {
     });
 
     donationReminderItem.watch(() => void refreshAllTabs());
+
+    // the first choice unblocks the ratings download
+    consentItem.watch(() => {
+        void clearPopupCaches();
+        void updateDatabaseIfNeeded().then(refreshAllTabs);
+    });
 
     intervalItem.watch(() => void updateDatabaseIfNeeded());
 

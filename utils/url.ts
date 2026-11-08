@@ -10,6 +10,17 @@ export function safeHttpUrl(value: string | null | undefined): string | undefine
     }
 }
 
+export function tosdrImageUrl(value: string | null | undefined): string | undefined {
+    const safe = safeHttpUrl(value);
+    if (!safe) {
+        return undefined;
+    }
+    const { protocol, hostname } = new URL(safe);
+    return protocol === 'https:' && (hostname === 'tosdr.org' || hostname.endsWith('.tosdr.org'))
+        ? safe
+        : undefined;
+}
+
 export function normalizeHost(value: string): string {
     const trimmed = value.trim();
     if (!trimmed) {

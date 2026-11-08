@@ -1,7 +1,16 @@
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { DEFAULT_API_URL, DEFAULT_UPDATE_INTERVAL_DAYS, SUPPORTED_LANGUAGES } from '@/utils/constants';
+import {
+    type ConsentState,
+    consentItem,
+    consentRequiredForBrowser,
+    getConsentState,
+    openConsentPage,
+    saveConsentChoice,
+} from '@/utils/consent';
 import { downloadDatabase } from '@/utils/database';
+import { t } from '@/utils/i18n';
 import {
     ChevronUpDownIcon,
     ClockIcon,
@@ -66,6 +75,8 @@ export default function App() {
     return (
         <main>
             <h1 className="large-title">Settings</h1>
+
+            {consentRequiredForBrowser() && <PrivacySection />}
 
             <Section header="Appearance">
                 <SelectRow
@@ -175,6 +186,66 @@ export default function App() {
 
             <p className="version">ToS;DR {browser.runtime.getManifest().version}</p>
         </main>
+    );
+}
+
+function PrivacySection() {
+    const [consent, setConsent] = useState<ConsentState | null>(null);
+    const [saving, setSaving] = useState(false);
+
+    const reload = useCallback(() => void getConsentState().then(setConsent), []);
+    useEffect(() => {
+        reload();
+        window.addEventListener('focus', reload);
+        const unwatch = consentItem.watch(reload);
+        return () => {
+            window.removeEventListener('focus', reload);
+            unwatch();
+        };
+    }, [reload]);
+
+    if (!consent) {
+        return null;
+    }
+
+    const toggle = (checked: boolean) => {
+        setSaving(true);
+        // runs inside the change event so Firefox's permission prompt is allowed
+        void saveConsentChoice(checked ? 'full' : 'reduced', consent.builtIn)
+            .catch((error: unknown) => console.error('Saving consent failed', error))
+            .finally(() => {
+                setSaving(false);
+                reload();
+            });
+    };
+
+    return (
+        <Section
+            header={t('optionsPrivacyHeader')}
+            footer={consent.decided ? t('optionsPrivacyFooter') : t('optionsPrivacyUndecided')}
+        >
+            <label className="row has-icon row-interactive">
+                <Tile color="green">
+                    <ShieldIcon />
+                </Tile>
+                <span className="row-title">{t('optionsLookupSites')}</span>
+                <input
+                    type="checkbox"
+                    role="switch"
+                    className="switch"
+                    checked={consent.browsingActivity}
+                    disabled={saving}
+                    onChange={(e) => toggle(e.target.checked)}
+                />
+            </label>
+            <button
+                type="button"
+                className="row row-button"
+                onClick={() => void openConsentPage()}
+            >
+                {t('optionsPrivacyDetails')}
+            </button>
+        </Section>
     );
 }
 

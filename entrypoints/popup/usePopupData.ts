@@ -12,9 +12,10 @@ import {
     setCachedDetails,
     setCachedSearch,
 } from '@/utils/cache';
+import { getConsentState } from '@/utils/consent';
 import { getDatabase } from '@/utils/database';
 import { type SupportedLanguage, resolveLanguage } from '@/utils/language';
-import { lookupUrl } from '@/utils/serviceDetection';
+import { type Service, lookupUrl } from '@/utils/serviceDetection';
 import {
     curatorModeItem,
     getApiUrl,
@@ -34,6 +35,9 @@ export type PopupState =
     | { kind: 'loading' }
     | { kind: 'error'; title: string; description: string }
     | { kind: 'no-service'; domain?: string; databaseMissing?: boolean }
+    | { kind: 'consent-needed' }
+    // the user declined sending visited sites: only local database results
+    | { kind: 'reduced'; domain?: string; service?: Service; databaseMissing?: boolean }
     | {
           kind: 'service';
           serviceId: string;
@@ -90,6 +94,11 @@ async function loadPopupState(
     language: SupportedLanguage,
     onRefresh: (state: PopupState) => void
 ): Promise<PopupState> {
+    const consent = await getConsentState();
+    if (!consent.decided) {
+        return { kind: 'consent-needed' };
+    }
+
     const [[tab], db, api] = await Promise.all([
         browser.tabs.query({ active: true, currentWindow: true }),
         getDatabase(),
@@ -101,7 +110,17 @@ async function loadPopupState(
     let fromSearch = false;
 
     if (lookup.kind === 'unsupported') {
-        return { kind: 'no-service' };
+        return consent.browsingActivity ? { kind: 'no-service' } : { kind: 'reduced' };
+    }
+
+    if (!consent.browsingActivity) {
+        return lookup.kind === 'found'
+            ? { kind: 'reduced', domain: lookup.domain, service: lookup.service }
+            : {
+                  kind: 'reduced',
+                  domain: lookup.domain,
+                  databaseMissing: lookup.kind === 'no-database',
+              };
     }
 
     if (lookup.kind === 'found') {

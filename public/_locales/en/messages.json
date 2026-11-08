@@ -3,9 +3,158 @@
         "message": "Terms of Service; Didn’t Read",
         "description": "Name of the extension."
     },
-
     "extensionDescription": {
         "message": "Get information about websites' terms of service and privacy policies, with ratings and summaries from ToSDR.",
         "description": "Description of the extension. Needs to be 112 chars or less."
+    },
+    "consentPageTitle": {
+        "message": "ToS;DR – Your data choice",
+        "description": "Browser tab title of the data collection consent page."
+    },
+    "consentHeading": {
+        "message": "Before ToS;DR connects to the internet",
+        "description": "Main heading of the consent page."
+    },
+    "consentIntro": {
+        "message": "ToS;DR waits for your choice before it contacts any server. This page lists everything the extension sends, where it goes and why.",
+        "description": "Intro paragraph of the consent page."
+    },
+    "consentAlwaysHeading": {
+        "message": "Sent either way: the ratings list",
+        "description": "Heading for the data sent regardless of the choice."
+    },
+    "consentAlwaysBody": {
+        "message": "Once you have chosen, the extension downloads the list of rated websites from the ToS;DR API and refreshes it every few days. This request contains no information about you or the sites you visit. The grade in the toolbar icon is worked out on your device from this list.",
+        "description": "Explains the ratings database download."
+    },
+    "consentOptionalHeading": {
+        "message": "Only if you accept: looking up the site you are on",
+        "description": "Heading for the opt-in personal data."
+    },
+    "consentOptionalBody": {
+        "message": "When you open the ToS;DR popup on a website, the extension sends that website's domain name (for example, example.com) or its ToS;DR service ID to the ToS;DR API, and loads the service's logo from tosdr.org. This is used to show you a summary of the site's terms of service and privacy policy, and to find sites that are missing from the downloaded list. It only happens when you open the popup, never in the background.",
+        "description": "Explains the browsing activity data that is opt-in."
+    },
+    "consentWhereHeading": {
+        "message": "Where it goes",
+        "description": "Heading for the data recipient section."
+    },
+    "consentWhereBody": {
+        "message": "All requests go to servers run by ToS;DR (api.tosdr.org and s3.tosdr.org), or to the API server you entered yourself in Settings. Like any web request, your browser also sends your IP address and browser version with it. ToS;DR does not log any personally identifiable information on its servers.",
+        "description": "Explains where data is sent and the server-side logging policy."
+    },
+    "consentNoTelemetry": {
+        "message": "The extension does not collect usage statistics, crash reports or any other technical data.",
+        "description": "States that no technical or interaction data is collected."
+    },
+    "consentChoiceHeading": {
+        "message": "Your choice",
+        "description": "Heading above the two choice buttons."
+    },
+    "consentAcceptExplain": {
+        "message": "Accept: the popup shows the full summary of a site's terms, including for sites missing from the downloaded list.",
+        "description": "What happens when the user accepts."
+    },
+    "consentDeclineExplain": {
+        "message": "Decline: the toolbar icon and the popup still show a site's grade from the downloaded list, but no summaries are loaded and no visited sites are sent.",
+        "description": "What happens when the user declines."
+    },
+    "consentChangeLater": {
+        "message": "You can change this at any time under Privacy in the extension's Settings.",
+        "description": "Tells the user the choice can be changed."
+    },
+    "consentFirefoxConfirm": {
+        "message": "After you accept, Firefox will also ask you to confirm.",
+        "description": "Shown on Firefox 140+, where accepting triggers the built-in permission prompt."
+    },
+    "consentAccept": {
+        "message": "Accept",
+        "description": "Button: allow sending visited sites."
+    },
+    "consentDecline": {
+        "message": "Decline",
+        "description": "Button: do not send visited sites."
+    },
+    "consentCurrentFull": {
+        "message": "Your current choice: visited sites are looked up.",
+        "description": "Shown when a choice already exists and it is accept."
+    },
+    "consentCurrentReduced": {
+        "message": "Your current choice: visited sites are not sent.",
+        "description": "Shown when a choice already exists and it is decline."
+    },
+    "consentSavedFull": {
+        "message": "Saved. Visited sites will be looked up when you open the popup. You can close this tab.",
+        "description": "Confirmation after accepting."
+    },
+    "consentSavedReduced": {
+        "message": "Saved. Visited sites will not be sent. You can close this tab.",
+        "description": "Confirmation after declining."
+    },
+    "consentSavedReducedDenied": {
+        "message": "Firefox did not grant the permission, so visited sites will not be sent. You can try again or close this tab.",
+        "description": "Shown when the user accepted on the page but declined the Firefox prompt."
+    },
+    "consentSaveFailed": {
+        "message": "Your choice could not be saved. Please try again.",
+        "description": "Error when saving the choice fails."
+    },
+    "popupConsentNeededTitle": {
+        "message": "Choose how ToS;DR works",
+        "description": "Popup heading shown before the user has made a data choice."
+    },
+    "popupConsentNeededBody": {
+        "message": "ToS;DR doesn't contact any server until you have made a data collection choice.",
+        "description": "Popup body shown before the user has made a data choice."
+    },
+    "popupOpenConsent": {
+        "message": "Open the choice page",
+        "description": "Popup button that reopens the consent page."
+    },
+    "popupReducedNotice": {
+        "message": "Summaries are off because you chose not to send visited sites to ToS;DR.",
+        "description": "Popup notice in reduced mode."
+    },
+    "popupChangeChoice": {
+        "message": "Change choice",
+        "description": "Popup button in reduced mode that opens the consent page."
+    },
+    "popupReducedNotRated": {
+        "message": "This site isn't in the downloaded ratings list.",
+        "description": "Popup text in reduced mode when the site is not in the local database."
+    },
+    "popupGrade": {
+        "message": "Grade $GRADE$",
+        "description": "Popup grade label in reduced mode.",
+        "placeholders": {
+            "grade": {
+                "content": "$1",
+                "example": "B"
+            }
+        }
+    },
+    "popupNotGraded": {
+        "message": "Not graded yet",
+        "description": "Popup label for a service without a grade."
+    },
+    "optionsPrivacyHeader": {
+        "message": "Privacy",
+        "description": "Settings section header."
+    },
+    "optionsLookupSites": {
+        "message": "Look Up Visited Sites",
+        "description": "Settings toggle label for sending visited domains."
+    },
+    "optionsPrivacyFooter": {
+        "message": "When on, opening the popup sends the current site's domain or ToS;DR service ID to the ToS;DR API to load its summary. ToS;DR does not log any personally identifiable information.",
+        "description": "Settings footer under the privacy toggle."
+    },
+    "optionsPrivacyUndecided": {
+        "message": "You haven't made a data collection choice yet, so ToS;DR doesn't contact any server.",
+        "description": "Settings footer when no choice exists yet."
+    },
+    "optionsPrivacyDetails": {
+        "message": "What Is Sent?",
+        "description": "Settings button that opens the consent page."
     }
 }

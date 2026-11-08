@@ -1,3 +1,4 @@
+import { isNetworkAllowed, consentedFetch } from './consent';
 import { API_HEADERS } from './constants';
 import { formatUnknownError } from './api';
 import { REQUEST_TIMEOUT_MS } from './url';
@@ -15,10 +16,15 @@ const DAY_MS = 1000 * 60 * 60 * 24;
 let inFlight: Promise<boolean> | null = null;
 
 export function downloadDatabase(): Promise<boolean> {
-    inFlight ??= fetchAndStoreDatabase().finally(() => {
+    inFlight ??= downloadIfAllowed().finally(() => {
         inFlight = null;
     });
     return inFlight;
+}
+
+async function downloadIfAllowed(): Promise<boolean> {
+    // stay silent until the user has made a data collection choice
+    return (await isNetworkAllowed('database')) ? fetchAndStoreDatabase() : false;
 }
 
 async function fetchAndStoreDatabase(): Promise<boolean> {
@@ -26,7 +32,7 @@ async function fetchAndStoreDatabase(): Promise<boolean> {
     const checkedAt = new Date().toISOString();
 
     try {
-        const response = await fetch(`https://${api}/appdb/version/v2`, {
+        const response = await consentedFetch('database', `https://${api}/appdb/version/v2`, {
             headers: API_HEADERS,
             signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });

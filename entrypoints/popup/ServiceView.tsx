@@ -8,7 +8,7 @@ import type { Classification, ServiceDetails, ServicePoint } from '@/utils/api';
 import { LINKS } from '@/utils/constants';
 import { ExternalLinkIcon, PencilIcon } from '@/utils/icons';
 import { toGrade } from '@/utils/serviceDetection';
-import { safeHttpUrl } from '@/utils/url';
+import { safeHttpUrl, tosdrImageUrl } from '@/utils/url';
 import type { PopupPreferences } from './usePopupData';
 
 const CLASSIFICATIONS: Classification[] = ['blocker', 'bad', 'good', 'neutral'];
@@ -32,7 +32,7 @@ export function ServiceView({
     prefs: PopupPreferences;
 }) {
     const grade = toGrade(details.rating);
-    const logo = safeHttpUrl(details.image) ?? LINKS.logo(serviceId);
+    const logo = tosdrImageUrl(details.image) ?? LINKS.logo(serviceId);
     const [logoFailed, setLogoFailed] = useState(false);
     const [filter, setFilter] = useState<Classification | null>(null);
 

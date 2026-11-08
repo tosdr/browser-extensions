@@ -50,7 +50,8 @@ export default defineConfig({
                 gecko: {
                     id: 'jid0-3GUEt1r69sQNSrca5p8kx9Ezc3U@jetpack',
                     data_collection_permissions: {
-                        required: ['browsingActivity'],
+                        required: ['none'],
+                        optional: ['browsingActivity'],
                     },
                 },
             },
